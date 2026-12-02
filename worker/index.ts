@@ -107,7 +107,7 @@ export default {
         const page = await env.ASSETS.fetch(new Request(`${url.origin}/w`));
         const meta = await coach.meta(address).catch(() => null);
         const who = KNOWN[address] ?? short(address);
-        const title = meta?.grade ? `${who} got a ${meta.grade} on TILT` : `${who} on TILT`;
+        const title = meta?.grade ? `${who}: grade ${meta.grade} on TILT` : `${who} on TILT`;
         const desc = meta?.habit ? `Net ${usd(meta.net, true)}. Worst habit: ${meta.habit.charAt(0).toLowerCase() + meta.habit.slice(1)}, cost ${usd(meta.cost!)}. Paste any Hyperliquid wallet and get its report card.`
           : "The report card of a Hyperliquid wallet: grade, three worst habits priced in dollars, best trades.";
         const img = `${url.origin}/og/${address}.png`;
