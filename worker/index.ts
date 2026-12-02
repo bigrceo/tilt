@@ -11,11 +11,17 @@ type Env = AiEnv & { ASSETS: Fetcher; COACH: DurableObjectNamespace<Coach>; SITE
 
 const TTL = 10 * 60_000;
 const ADDR = /^0x[0-9a-f]{40}$/;
-// Names shown on the leaderboard for the three example wallets on the home page.
+// Display names these wallets carry on the Hyperliquid leaderboard.
+const CARD_V = 2; // bump to redraw cached cards
 const KNOWN: Record<string, string> = {
   "0x5078c2fbea2b2ad61bc840bc023e35fce56bedb6": "James Wynn",
   "0x020ca66c30bec2c4fe3861a94e4db4a498a35872": "MachiBigBrother",
   "0x880ac484a1743862989a441d6d867238c7aa311c": "SilkBtc",
+  "0x525232cb6ed5030d2b052b36bfc0baec96986ee3": "z3ro2",
+  "0x8607a7d180de23645db594d90621d837749408d5": "wanyekest",
+  "0x7fdafde5cfb5465924316eced2d3715494c517d1": "BobbyBigSize",
+  "0xa312114b5795dff9b8db50474dd57701aa78ad1e": "NAKED SHORTS ONLY",
+  "0xf517639a8872e756ac98d3c65507d2ebc25cc032": "NMTD",
 };
 const json = (d: unknown, status = 200, cache = "no-store") =>
   new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json", "cache-control": cache } });
@@ -70,7 +76,7 @@ export class Coach extends DurableObject<Env> {
   async card(address: string, origin: string): Promise<ArrayBuffer> {
     const report = await this.report(address);
     const row = this.ctx.storage.sql.exec("SELECT ts, png FROM cards WHERE address = ?", address).toArray()[0];
-    if (row && row.ts === report.generatedAt) return row.png as ArrayBuffer;
+    if (row && row.ts === report.generatedAt + CARD_V) return row.png as ArrayBuffer;
     wasmReady ??= initWasm(resvgWasm);
     await wasmReady;
     fonts ??= await Promise.all(["space-grotesk-700", "space-grotesk-500", "inter-400", "inter-600"].map(async f =>
@@ -78,7 +84,7 @@ export class Coach extends DurableObject<Env> {
     const svg = cardSvg(report, KNOWN[address] ?? null, this.env.SITE_DOMAIN || new URL(origin).host);
     const png = new Resvg(svg, { font: { fontBuffers: fonts, loadSystemFonts: false, defaultFontFamily: "Inter" } }).render().asPng();
     const buf = png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength) as ArrayBuffer;
-    this.ctx.storage.sql.exec("INSERT OR REPLACE INTO cards (address, ts, png) VALUES (?, ?, ?)", address, report.generatedAt, buf);
+    this.ctx.storage.sql.exec("INSERT OR REPLACE INTO cards (address, ts, png) VALUES (?, ?, ?)", address, report.generatedAt + CARD_V, buf);
     return buf;
   }
 }
