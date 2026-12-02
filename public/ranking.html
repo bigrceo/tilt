@@ -8,7 +8,7 @@
 <div class="hero wrap" style="padding-bottom:0">
   <h1>Skill, not size.</h1>
   <p class="lead">Hyperliquid wallets ranked by how they trade. The score is made of ratios only: profit factor, edge per trade, what the habits cost, liquidations. No dollar amount goes into it.</p>
-  <div class="seg" id="seg"><button class="on" data-f="all">All accounts</button><button data-f="small">Under $100k</button><button data-f="big">$100k and up</button></div>
+  <div class="seg" id="seg"><button class="on" data-f="all">All sizes</button><button data-f="small">Positions under $25k</button><button data-f="big">$25k and up</button></div>
 </div>
 <div class="wrap"><div class="board" id="board"><div class="empty">Loading the ranking</div></div>
 <p class="note center" id="boardnote" style="margin-top:20px"></p>
@@ -23,11 +23,11 @@ let data = null, filter = "all";
 const size = v => v == null ? "n/a" : T.usd(v);
 function draw() {
   if (!data) return;
-  const rows = data.rows.filter(x => filter === "all" || (filter === "small" ? (x.value ?? 0) < 1e5 : (x.value ?? 0) >= 1e5));
-  T.$("#board").innerHTML = '<div class="bhead"><span>#</span><span>Wallet</span><span>Score</span><span>Grade</span><span class="hide">Win rate</span><span class="hide">Trades</span><span>Account</span><span class="hide">Costliest habit</span></div>' +
-    (rows.length ? rows.map((x, i) => '<a href="/w/' + x.address + '"><span class="r">' + (i + 1) + '</span><b>' + T.esc(x.name || T.short(x.address)) + '</b><span class="num">' + x.skill.toFixed(1) + '</span><span class="g">' + x.grade + '</span><span class="hide">' + Math.round(x.winRate * 100) + '%</span><span class="hide">' + x.trades + '</span><span>' + size(x.value) + '</span><span class="hide h">' + (x.habit ? T.esc(x.habit) + ", " + T.usd(x.cost) : "none found") + '</span></a>').join("")
+  const rows = data.rows.filter(x => filter === "all" || (x.size != null && (filter === "small" ? x.size < 25e3 : x.size >= 25e3)));
+  T.$("#board").innerHTML = '<div class="bhead"><span>#</span><span>Wallet</span><span>Score</span><span>Grade</span><span class="hide">Win rate</span><span class="hide">Trades</span><span>Typical position</span><span class="hide">Costliest habit</span></div>' +
+    (rows.length ? rows.map((x, i) => '<a href="/w/' + x.address + '"><span class="r">' + (i + 1) + '</span><b>' + T.esc(x.name || T.short(x.address)) + '</b><span class="num">' + x.skill.toFixed(1) + '</span><span class="g">' + x.grade + '</span><span class="hide">' + Math.round(x.winRate * 100) + '%</span><span class="hide">' + x.trades + '</span><span>' + size(x.size) + '</span><span class="hide h">' + (x.habit ? T.esc(x.habit) + ", " + T.usd(x.cost) : "none found") + '</span></a>').join("")
     : '<div class="empty">No wallet in this group yet.</div>');
-  T.$("#boardnote").textContent = data.rows.length + " wallets ranked out of " + data.graded + " graded. A wallet needs " + data.minTrades + " closed trades in the window read. Account size is today's, shown for context only.";
+  T.$("#boardnote").textContent = data.rows.length + " wallets ranked out of " + data.graded + " graded. A wallet needs " + data.minTrades + " closed trades in the window read. Typical position is the median position size, shown for context only.";
   document.querySelector(".cta p").textContent = "Paste a wallet. " + data.minTrades + " closed trades put it on the board.";
 }
 function load() { fetch("/api/ranking").then(r => r.json()).then(d => { data = d; draw(); }); }

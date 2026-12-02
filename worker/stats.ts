@@ -38,7 +38,7 @@ export type Report = {
     holdWinMs: number | null; holdLossMs: number | null;
     takerShare: number; liquidations: number;
     levAvg: number | null; levMax: number | null; levNow: number | null;
-    accountValue: number | null; fundingPartial: boolean;
+    accountValue: number | null; fundingPartial: boolean; typicalSize: number;
   };
   habits: Habit[];
   best: Trade[]; worst: Trade[];
@@ -286,7 +286,7 @@ export function buildReport(inp: Inputs): Report {
       takerShare: volume > 0 ? takerVol / volume : 0, liquidations: done.filter(t => t.liquidated).length,
       levAvg: levs.length ? median(levs) : null, levMax: levs.length ? Math.max(...levs) : null,
       levNow: inp.accountValue && inp.accountValue > 1 && inp.notionalNow != null ? inp.notionalNow / inp.accountValue : null,
-      accountValue: inp.accountValue ?? null, fundingPartial: !!inp.fundingPartial,
+      accountValue: inp.accountValue ?? null, fundingPartial: !!inp.fundingPartial, typicalSize: medNotional,
     },
     habits: top,
     best: rank.filter(t => t.net > 0).slice(0, 3),

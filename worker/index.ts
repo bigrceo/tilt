@@ -28,7 +28,7 @@ const KNOWN: Record<string, string> = {
   "0xf517639a8872e756ac98d3c65507d2ebc25cc032": "NMTD",
 };
 for (const w of SEED as { a: string; n?: string }[]) if (w.n && !KNOWN[w.a]) KNOWN[w.a] = w.n;
-const summary = (r: Report) => ({ address: r.address, name: KNOWN[r.address] ?? null, grade: r.grade, score: r.score, skill: r.skill ?? r.score, net: r.totals.net, trades: r.totals.trades, winRate: r.totals.winRate, value: r.totals.accountValue, habit: r.habits[0]?.title ?? null, cost: r.habits[0]?.cost ?? null, ts: r.generatedAt });
+const summary = (r: Report) => ({ address: r.address, name: KNOWN[r.address] ?? null, grade: r.grade, score: r.score, skill: r.skill ?? r.score, net: r.totals.net, trades: r.totals.trades, winRate: r.totals.winRate, size: r.totals.typicalSize ?? null, habit: r.habits[0]?.title ?? null, cost: r.habits[0]?.cost ?? null, ts: r.generatedAt });
 type Summary = ReturnType<typeof summary>;
 const json = (d: unknown, status = 200, cache = "no-store") =>
   new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json", "cache-control": cache } });
