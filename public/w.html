@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg"><link rel="preload" href="/fonts/space-grotesk-700.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="/site.css">
+<title>TILT report card</title>
+</head><body>
+<header class="nav" id="nav"></header>
+<main><div class="wrap" style="padding-top:32px"><div class="stage" style="margin-top:0"><div class="sheet" id="report"></div></div>
+<div class="cta" style="margin-top:72px"><h2>Now do yours.</h2><p>Any Hyperliquid wallet. Ten seconds, no wallet connection.</p>
+  <div class="paste"><form autocomplete="off"><input name="a" placeholder="0x… any Hyperliquid wallet" aria-label="Wallet address" spellcheck="false"><button class="btn brand">Grade it</button></form></div><p class="err"></p></div></div></main>
+<footer id="footer"></footer>
+<script src="/brand.js"></script><script src="/app.js"></script>
+<script>
+const T = window.TILT; T.chrome(); document.querySelectorAll(".paste form").forEach(T.wirePaste);
+const a = location.pathname.split("/").pop().toLowerCase();
+T.loadReport(T.$("#report"), a, {});
+</script></body></html>

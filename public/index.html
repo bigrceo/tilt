@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg"><link rel="preload" href="/fonts/space-grotesk-700.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="/site.css">
+<title>TILT. Your Hyperliquid wallet, graded.</title>
+<meta name="description" content="Paste any Hyperliquid wallet. TILT rebuilds every trade from its fills, prices the three worst habits in dollars and hands back a report card you can post.">
+<meta property="og:title" content="TILT. Your Hyperliquid wallet, graded."><meta property="og:description" content="Paste any Hyperliquid wallet. Get a grade, the three worst habits priced in dollars, and a card to post."><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image">
+</head><body>
+<header class="nav" id="nav"></header>
+<main>
+<div class="hero wrap" id="top">
+  <h1>Your Hyperliquid wallet, graded.</h1>
+  <p class="lead">Paste any address. TILT rebuilds every trade from the fills, prices the three worst habits in dollars and hands back a report card.</p>
+  <div class="paste"><form autocomplete="off"><input name="a" placeholder="0x… any Hyperliquid wallet" aria-label="Wallet address" spellcheck="false"><button class="btn">Grade it</button></form></div>
+  <p class="err"></p>
+  <p class="try"><span>Or open a known one:</span><span id="examples"></span></p>
+  <div class="stage rise"><div class="sheet" id="demo"></div></div>
+</div>
+
+<section class="wrap" id="habits">
+  <div class="say2 rise"><h2>A coach that counts. <span>Eight habits, each one found by a rule you can read and priced from the wallet's own fills.</span></h2></div>
+  <div class="trio">
+    <div class="rise"><div class="pane"><div class="mini"><div><span>Losing close</span><b>14:02</b></div><div><span>New position</span><b>14:09</b></div><div><span>Size</span><b>same or bigger</b></div></div></div>
+      <h3>Revenge trades</h3><p>A new position within 15 minutes of a loss, at the same size or bigger. The card adds up what those trades returned.</p></div>
+    <div class="rise"><div class="pane"><div class="mini"><div><span>Median winner</span><b>closed fast</b></div><div><span>Median loser</span><b>held 2x longer</b></div><div><span>Counted</span><b class="neg">loss past the usual one</b></div></div></div>
+      <h3>Losers left to run</h3><p>Hold time of winners against losers. Every loser kept twice as long as a typical winner is charged for the part beyond a normal loss.</p></div>
+    <div class="rise"><div class="pane"><div class="mini"><div><span>Closed by</span><b>the liquidation engine</b></div><div><span>Stop order</span><b>none hit first</b></div><div><span>Counted</span><b class="neg">the full loss</b></div></div></div>
+      <h3>Liquidations</h3><p>Positions the exchange closed for you. Also on the list: oversized bets, tilt after three losses, fees, funding, and the one market that bleeds.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="card">
+  <div class="split">
+    <div class="rise"><h2>A card made to be posted.</h2><p class="lead">Every report has its own link and its own image. Post yours, or the one of the wallet everybody is talking about today.</p>
+      <div class="btns"><a class="btn" id="cardlink" href="#top">Open this report</a><a class="btn soft" href="#top">Grade a wallet</a></div></div>
+    <div class="pane big rise"><img id="cardimg" alt="Report card image of a Hyperliquid wallet" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="wrap" id="method">
+  <div class="split flip">
+    <div class="pane big rise"><div class="formula"><div class="row"><span>Profit factor, wins over losses</span><b class="num">35</b></div><div class="row"><span>Edge per trade, win rate times payoff</span><b class="num">20</b></div><div class="row"><span>Discipline, what the habits cost</span><b class="num">30</b></div><div class="row"><span>Risk, liquidations</span><b class="num">15</b></div><div class="row"><span><b>Score, turned into a grade from F to A+</b></span><b class="num">100</b></div></div></div>
+    <div class="rise"><h2>The numbers are computed. The model only talks.</h2><p class="lead" id="aitext">PnL, fees, funding and hold times come straight from the Hyperliquid info API and are computed in code.</p>
+      <ul class="ticks"><li>Read-only: no wallet connection, no signature</li><li>Grade formula and habit rules published in the repo</li><li>Any figure the model writes is checked against the sheet</li></ul>
+      <div class="btns"><a class="btn soft" id="ghlink" target="_blank" rel="noopener">Read the code</a></div></div>
+  </div>
+</section>
+
+<section class="band" id="latest">
+  <div class="wrap center rise"><h2>Latest report cards</h2><p class="lead" style="margin-top:14px">Wallets graded by visitors, newest first.</p></div>
+  <div class="wrap"><div class="feed rise" id="feed"><div class="empty">No card yet. Grade the first wallet.</div></div></div>
+</section>
+
+<div class="wrap"><div class="cta rise"><h2>Find out what tilt costs you.</h2><p>Ten seconds, no wallet connection.</p>
+  <div class="paste"><form autocomplete="off"><input name="a" placeholder="0x… any Hyperliquid wallet" aria-label="Wallet address" spellcheck="false"><button class="btn brand">Grade it</button></form></div><p class="err"></p></div></div>
+</main>
+<footer id="footer"></footer>
+<script src="/brand.js"></script><script src="/app.js"></script>
+<script>
+const T = window.TILT, EX = [["0x5078c2fbea2b2ad61bc840bc023e35fce56bedb6","James Wynn"],["0x020ca66c30bec2c4fe3861a94e4db4a498a35872","MachiBigBrother"],["0x880ac484a1743862989a441d6d867238c7aa311c","SilkBtc"]];
+T.chrome();
+document.querySelectorAll(".paste form").forEach(T.wirePaste);
+T.$("#examples").innerHTML = EX.map(([a, n]) => '<a href="/w/' + a + '">' + n + '</a>').join(" ");
+T.$("#ghlink").href = window.TILT_BRAND.github;
+T.$("#cardimg").src = "/og/" + EX[0][0] + ".png"; T.$("#cardlink").href = "/w/" + EX[0][0];
+T.loadReport(T.$("#demo"), EX[0][0], { compact: true });
+fetch("/api/status").then(r => r.json()).then(s => { T.$("#aitext").textContent += s.ai ? " " + s.model + ", an open-weight model with a 1M-token context, writes the commentary from that sheet." : " The written commentary runs on Ergo, an open-weight model. It is not switched on yet: cards show the computed numbers only."; });
+function feed() { fetch("/api/feed").then(r => r.json()).then(rows => { if (!rows.length) return; T.$("#feed").innerHTML = rows.slice(0, 10).map(x => '<a href="/w/' + x.address + '"><span class="g">' + (x.grade || "–") + '</span><b>' + T.esc(x.name || T.short(x.address)) + '</b><span class="h">' + (x.habit ? T.esc(x.habit) + ", " + T.usd(x.cost) : x.trades + " trades") + '</span><b class="' + (x.net < 0 ? "neg" : "pos") + '">' + T.usd(x.net, true) + '</b><span class="t">' + T.ago(x.ts) + '</span></a>').join(""); }); }
+feed(); setInterval(feed, 20000);
+</script></body></html>
