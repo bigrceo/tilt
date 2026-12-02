@@ -32,12 +32,12 @@ function chrome() {
   const nav = $("#nav");
   if (nav) nav.innerHTML = `<div class="wrap">
     <a class="mark" href="/" aria-label="Home">${MARK(34, "#121212")}</a>
-    <nav><a href="/#habits">Habits</a><a href="/#card">Card</a><a href="/#method">Method</a><a href="/#latest">Latest</a></nav>
+    <nav><a href="/ranking">Ranking</a><a href="/#habits">Habits</a><a href="/#card">Card</a><a href="/#method">Method</a></nav>
     <div class="right"><a class="icon" href="${B.x}" target="_blank" rel="noopener" aria-label="X">${X_ICON}</a><a class="icon" href="${B.github}" target="_blank" rel="noopener" aria-label="GitHub">${GH_ICON}</a><a class="btn" href="/#top">Grade a wallet</a></div></div>`;
   const f = $("#footer");
   if (f) f.innerHTML = `<div class="wrap"><div class="fcols">
     <div><p>TILT reads a Hyperliquid wallet and hands back a report card. Read-only: no wallet connection, no signature, no key.</p></div>
-    <div><h4>Product</h4><a href="/#top">Grade a wallet</a><a href="/#latest">Latest report cards</a><a href="/#method">How the grade is computed</a></div>
+    <div><h4>Product</h4><a href="/#top">Grade a wallet</a><a href="/ranking">Ranking</a><a href="/#latest">Latest report cards</a><a href="/#method">How the grade is computed</a></div>
     <div><h4>Proof</h4><a href="${B.github}" target="_blank" rel="noopener">Source on GitHub</a><a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noopener">Hyperliquid info API</a><a href="${B.x}" target="_blank" rel="noopener">${B.xHandle} on X</a></div>
     <div><h4>Coin</h4><span>${B.ca ? "CA: " + esc(B.ca) : "CA: coming soon"}</span><span>Elysium, chain id 99901</span><span>Launched on Montra</span></div>
   </div><div class="legal">Perps carry risk, including the loss of everything you put in. A report card describes past trades. It is not financial advice.</div></div>`;
@@ -92,7 +92,7 @@ function renderReport(el, r, opt = {}) {
   const hold = hw != null && hl != null ? `<div class="bars"><div class="w"><small>Winners closed after <b>${dur(hw)}</b></small><u style="width:${Math.max(2, hw / mx * 100)}%"></u></div><div class="l"><small>Losers closed after <b>${dur(hl)}</b></small><u style="width:${Math.max(2, hl / mx * 100)}%"></u></div></div>` : `<div class="row"><span>Not enough fully timed trades in the window.</span></div>`;
   const aiNote = aiOn
     ? `Commentary written by ${esc(r.ai.model)} from the computed sheet. Every figure it quotes was checked against that sheet.`
-    : `The written commentary by Ergo is not switched on yet. Everything on this card is computed in code from the wallet's fills.`;
+    : `The written commentary is not switched on yet. Everything on this card is computed in code from the wallet's fills.`;
   const url = location.origin + "/w/" + r.address;
   const tweet = g ? `Hyperliquid report card for ${name}: ${g}.${r.habits[0] ? ` Worst habit: ${low(r.habits[0].title)}, ${usd(r.habits[0].cost)}.` : ""} What does yours say?` : `Hyperliquid report card for ${name}.`;
   const full = !opt.compact;

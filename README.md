@@ -8,7 +8,7 @@ Read-only. No wallet connection, no signature, no key.
 
 1. `worker/hl.ts` reads the wallet from the public Hyperliquid info API: `userFills`, `userFillsByTime`, `userFunding`, `portfolio`, `clearinghouseState`. Sparse wallets get their whole history, busy ones their most recent stretch (up to about 14,000 fills).
 2. `worker/stats.ts` rebuilds every round trip from the fills and computes the numbers. It is pure code with no network and no model, and it is covered by `test/stats.test.ts`.
-3. `worker/ai.ts` hands the computed sheet to a language model that writes a few sentences of commentary. Any figure in its answer that is not on the sheet gets the whole answer discarded (`figuresOnSheet`).
+3. `worker/ai.ts` hands the computed sheet to a small language model that writes a few sentences of commentary. Any figure in its answer that is not on the sheet gets the whole answer discarded (`figuresOnSheet`).
 4. `worker/card.ts` draws the share card as SVG, rendered to PNG with resvg.
 
 ## Habits
@@ -41,15 +41,19 @@ Score out of 100, at least 5 closed trades required.
 
 Leverage is an estimate: peak position size over the account value sampled by the `portfolio` endpoint.
 
+## Ranking
+
+`/ranking` sorts graded wallets by the same score, unrounded. Every part of it is a ratio, so account size does not enter: a $2,000 account and a $20M account are scored alike. A wallet needs 20 closed trades in the window read. Besides the wallets visitors paste, the worker grades a fixed list on its own, one wallet every 45 seconds, refreshed daily: `worker/seed.json`, 15 active wallets per account-size bucket taken from the Hyperliquid leaderboard by `scripts/seed.ts`.
+
 ## Commentary model
 
-The commentary runs on Ergo, an open-weight model, through the OpenAI-compatible endpoint of Amazon Bedrock. Without a key the report ships every computed number and says the commentary is off.
+The job is five short sentences over a sheet of about 1,500 tokens, so the default is a small, fast model at low effort (Claude Haiku 5.5, a fraction of a cent per report). Without a key the report ships every computed number and says the commentary is off.
 
 ```bash
-npx wrangler secret put AWS_BEARER_TOKEN_BEDROCK
+npx wrangler secret put ANTHROPIC_API_KEY
 ```
 
-`AI_PROVIDER=openai_compat` with `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` points the same code at any other host serving the weights. See `.dev.vars.example`.
+The model sits behind a provider interface in `worker/ai.ts`. `AI_PROVIDER=bedrock` runs Ergo, the open-weight model, through Amazon Bedrock; `AI_PROVIDER=openai_compat` points at any OpenAI-compatible host. See `.dev.vars.example`.
 
 ## Run
 

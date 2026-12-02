@@ -1,22 +1,50 @@
 // Commentary layer. The model never computes anything: it receives the sheet
 // produced by stats.ts and writes a few sentences about it. Any figure in its
 // answer that is not on the sheet gets the whole answer thrown away.
+import Anthropic from "@anthropic-ai/sdk";
 import { type Report, usd, dur } from "./stats.ts";
 
 export type AiEnv = {
-  AI_PROVIDER?: string;                 // "bedrock" (default) | "openai_compat"
-  AWS_BEARER_TOKEN_BEDROCK?: string;    // <- Bedrock API key goes here (wrangler secret)
+  AI_PROVIDER?: string;                 // "anthropic" (default) | "bedrock" | "openai_compat"
+  ANTHROPIC_API_KEY?: string;           // <- key for the default provider (wrangler secret)
+  AWS_BEARER_TOKEN_BEDROCK?: string;    // bedrock only
   AWS_REGION?: string;
   AI_BASE_URL?: string; AI_API_KEY?: string;  // openai_compat only
-  AI_MODEL?: string;
+  AI_MODEL?: string;                    // overrides the provider's default model
 };
 
-export interface Provider { name: string; model: string; complete(system: string, user: string): Promise<string>; }
+export interface Provider { name: string; model: string; label: string; complete(system: string, user: string): Promise<string>; }
 
-/** OpenAI-compatible chat completions. Bedrock exposes Ergo this way. */
-function chatProvider(name: string, base: string, key: string, model: string, extra: Record<string, unknown>): Provider {
+// One report is about 1,500 tokens in and a few hundred out. The default is a
+// small, fast model at low effort: the job is five short sentences, not research.
+const DEFAULT_MODEL: Record<string, [string, string]> = {
+  anthropic: ["claude-haiku-5-5", "Claude Haiku 5.5"],
+  bedrock: ["global.amazon.ergo-1.0", "Ergo"],
+  openai_compat: ["Amazon-FMR/Ergo", "Ergo"],
+};
+
+function claudeProvider(key: string, model: string, label: string): Provider {
+  const client = new Anthropic({ apiKey: key, maxRetries: 1, timeout: 40_000 });
   return {
-    name, model,
+    name: "anthropic", model, label,
+    async complete(system, user) {
+      const r = await client.messages.create({
+        model, max_tokens: 4000, system,
+        output_config: { effort: "low" },
+        messages: [{ role: "user", content: user }],
+      });
+      if (r.stop_reason === "refusal") throw new Error("model declined");
+      let text = "";
+      for (const block of r.content) if (block.type === "text") text += block.text;
+      return text;
+    },
+  };
+}
+
+/** OpenAI-compatible chat completions, for hosts that serve open weights this way. */
+function chatProvider(name: string, base: string, key: string, model: string, label: string, extra: Record<string, unknown>): Provider {
+  return {
+    name, model, label,
     async complete(system, user) {
       const r = await fetch(`${base}/chat/completions`, {
         method: "POST",
@@ -32,22 +60,19 @@ function chatProvider(name: string, base: string, key: string, model: string, ex
 }
 
 export function getProvider(env: AiEnv): Provider | null {
-  const kind = env.AI_PROVIDER || "bedrock";
+  const kind = env.AI_PROVIDER || "anthropic";
+  const def = DEFAULT_MODEL[kind];
+  if (!def) return null;
+  const model = env.AI_MODEL || def[0], label = env.AI_MODEL ? env.AI_MODEL : def[1];
+  if (kind === "anthropic") return env.ANTHROPIC_API_KEY ? claudeProvider(env.ANTHROPIC_API_KEY, model, label) : null;
   if (kind === "bedrock") {
     if (!env.AWS_BEARER_TOKEN_BEDROCK) return null;
-    const region = env.AWS_REGION || "us-east-1";
-    // Ergo always reasons; the reasoning shares the completion budget, so keep it >= 8192.
-    return chatProvider("bedrock", `https://bedrock-runtime.${region}.amazonaws.com/openai/v1`, env.AWS_BEARER_TOKEN_BEDROCK,
-      env.AI_MODEL || "global.amazon.ergo-1.0", { max_completion_tokens: 8192, reasoning_effort: "low" });
+    // Ergo always reasons and the reasoning shares the completion budget, so keep it >= 8192.
+    return chatProvider("bedrock", `https://bedrock-runtime.${env.AWS_REGION || "us-east-1"}.amazonaws.com/openai/v1`, env.AWS_BEARER_TOKEN_BEDROCK, model, label, { max_completion_tokens: 8192, reasoning_effort: "low" });
   }
-  if (kind === "openai_compat") {
-    if (!env.AI_API_KEY || !env.AI_BASE_URL) return null;
-    return chatProvider("openai_compat", env.AI_BASE_URL.replace(/\/$/, ""), env.AI_API_KEY, env.AI_MODEL || "Amazon-FMR/Ergo", { max_tokens: 8192 });
-  }
-  return null;
+  if (!env.AI_API_KEY || !env.AI_BASE_URL) return null;
+  return chatProvider("openai_compat", env.AI_BASE_URL.replace(/\/$/, ""), env.AI_API_KEY, model, label, { max_tokens: 8192 });
 }
-
-export const modelLabel = (env: AiEnv) => (env.AI_MODEL || "global.amazon.ergo-1.0").includes("ergo") || /Ergo/.test(env.AI_MODEL || "") ? "Ergo" : (env.AI_MODEL as string);
 
 /** The sheet the model is allowed to talk about. Strings are pre-formatted. */
 export function factSheet(r: Report): Record<string, unknown> {
@@ -95,7 +120,7 @@ export function figuresOnSheet(text: string, sheet: string): boolean {
 export async function comment(report: Report, env: AiEnv): Promise<Report["ai"]> {
   const p = getProvider(env);
   if (!p) return { status: "off", model: null };
-  const model = modelLabel(env);
+  const model = p.label;
   if (report.totals.trades < 5) return { status: "off", model };
   const sheet = JSON.stringify(factSheet(report));
   try {

@@ -6,7 +6,7 @@
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/og/*", "/w/*"], "html_handling": "drop-trailing-slash" },
   "durable_objects": { "bindings": [{ "name": "COACH", "class_name": "Coach" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Coach"] }],
-  "vars": { "AI_PROVIDER": "bedrock", "AI_MODEL": "global.amazon.ergo-1.0", "AWS_REGION": "us-east-1", "SITE_DOMAIN": "tilthl.xyz" },
+  "vars": { "AI_PROVIDER": "anthropic", "SITE_DOMAIN": "tilthl.xyz" },
   "workers_dev": true,
   "routes": [{ "pattern": "tilthl.xyz", "custom_domain": true }, { "pattern": "www.tilthl.xyz", "custom_domain": true }],
   "observability": { "enabled": true }

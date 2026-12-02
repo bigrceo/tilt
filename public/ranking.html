@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg"><link rel="preload" href="/fonts/space-grotesk-700.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="/site.css">
+<title>TILT ranking. Skill, not size.</title>
+<meta name="description" content="Hyperliquid wallets ranked by how they trade, not by how much they hold. The score has no dollar amount in it.">
+<meta property="og:title" content="TILT ranking. Skill, not size."><meta property="og:description" content="Hyperliquid wallets ranked by how they trade, not by how much they hold."><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image">
+</head><body>
+<header class="nav" id="nav"></header>
+<main>
+<div class="hero wrap" style="padding-bottom:0">
+  <h1>Skill, not size.</h1>
+  <p class="lead">Hyperliquid wallets ranked by how they trade. The score is made of ratios only: profit factor, edge per trade, what the habits cost, liquidations. No dollar amount goes into it.</p>
+  <div class="seg" id="seg"><button class="on" data-f="all">All accounts</button><button data-f="small">Under $100k</button><button data-f="big">$100k and up</button></div>
+</div>
+<div class="wrap"><div class="board" id="board"><div class="empty">Loading the ranking</div></div>
+<p class="note center" id="boardnote" style="margin-top:20px"></p>
+<div class="cta" style="margin-top:96px"><h2>Where would you rank?</h2><p>Paste a wallet and see.</p>
+  <div class="paste"><form autocomplete="off"><input name="a" placeholder="0x… any Hyperliquid wallet" aria-label="Wallet address" spellcheck="false"><button class="btn brand">Grade it</button></form></div><p class="err"></p></div></div>
+</main>
+<footer id="footer"></footer>
+<script src="/brand.js"></script><script src="/app.js"></script>
+<script>
+const T = window.TILT; T.chrome(); document.querySelectorAll(".paste form").forEach(T.wirePaste);
+let data = null, filter = "all";
+const size = v => v == null ? "n/a" : T.usd(v);
+function draw() {
+  if (!data) return;
+  const rows = data.rows.filter(x => filter === "all" || (filter === "small" ? (x.value ?? 0) < 1e5 : (x.value ?? 0) >= 1e5));
+  T.$("#board").innerHTML = '<div class="bhead"><span>#</span><span>Wallet</span><span>Score</span><span>Grade</span><span class="hide">Win rate</span><span class="hide">Trades</span><span>Account</span><span class="hide">Costliest habit</span></div>' +
+    (rows.length ? rows.map((x, i) => '<a href="/w/' + x.address + '"><span class="r">' + (i + 1) + '</span><b>' + T.esc(x.name || T.short(x.address)) + '</b><span class="num">' + x.skill.toFixed(1) + '</span><span class="g">' + x.grade + '</span><span class="hide">' + Math.round(x.winRate * 100) + '%</span><span class="hide">' + x.trades + '</span><span>' + size(x.value) + '</span><span class="hide h">' + (x.habit ? T.esc(x.habit) + ", " + T.usd(x.cost) : "none found") + '</span></a>').join("")
+    : '<div class="empty">No wallet in this group yet.</div>');
+  T.$("#boardnote").textContent = data.rows.length + " wallets ranked out of " + data.graded + " graded. A wallet needs " + data.minTrades + " closed trades in the window read. Account size is today's, shown for context only.";
+  document.querySelector(".cta p").textContent = "Paste a wallet. " + data.minTrades + " closed trades put it on the board.";
+}
+function load() { fetch("/api/ranking").then(r => r.json()).then(d => { data = d; draw(); }); }
+T.$("#seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+load(); setInterval(load, 30000);
+</script></body></html>

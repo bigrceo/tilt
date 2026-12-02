@@ -30,7 +30,7 @@ export type Habit = {
 export type Report = {
   address: string; generatedAt: number;
   window: { from: number; to: number; fills: number; capped: boolean };
-  grade: string | null; score: number | null; scoreParts: Record<string, number> | null;
+  grade: string | null; score: number | null; skill: number | null; scoreParts: Record<string, number> | null;
   totals: {
     net: number; realized: number; fees: number; funding: number; volume: number;
     trades: number; wins: number; losses: number; winRate: number | null;
@@ -239,7 +239,7 @@ export function buildReport(inp: Inputs): Report {
   const top = habits.filter(h => h.cost >= floor).sort((a, b) => b.cost - a.cost).slice(0, 3);
 
   // ---- grade: published formula, see README
-  let score: number | null = null, grade: string | null = null, parts: Record<string, number> | null = null;
+  let score: number | null = null, skill: number | null = null, grade: string | null = null, parts: Record<string, number> | null = null;
   const pf = grossLoss > 0 ? grossWin / grossLoss : wins.length ? 99 : null;
   const winRate = done.length ? wins.length / done.length : null;
   const payoff = avgLoss > 0 ? avgWin / avgLoss : null;
@@ -247,13 +247,17 @@ export function buildReport(inp: Inputs): Report {
     const edge = winRate * (payoff ?? 3) - (1 - winRate);
     const liq = done.filter(t => t.liquidated).length;
     const habitCost = sum(top.map(h => h.cost));
-    parts = {
-      profit: Math.round(35 * clamp((Math.log2(Math.max(pf, 0.01)) + 1) / 2.5)),
-      edge: Math.round(20 * clamp((edge + 0.3) / 0.9)),
-      discipline: Math.round(30 * (1 - clamp(habitCost / Math.max(grossWin + grossLoss, 1) / 0.5))),
-      risk: Math.round(15 * clamp(1 - 0.34 * liq)),
+    const raw = {
+      profit: 35 * clamp((Math.log2(Math.max(pf, 0.01)) + 1) / 2.5),
+      edge: 20 * clamp((edge + 0.3) / 0.9),
+      discipline: 30 * (1 - clamp(habitCost / Math.max(grossWin + grossLoss, 1) / 0.5)),
+      risk: 15 * clamp(1 - 0.34 * liq),
     };
+    parts = { profit: Math.round(raw.profit), edge: Math.round(raw.edge), discipline: Math.round(raw.discipline), risk: Math.round(raw.risk) };
     score = parts.profit + parts.edge + parts.discipline + parts.risk;
+    // Same four parts, unrounded: the ranking sorts on this. Nothing in it is a
+    // dollar amount, so a $2,000 account and a $20M account are scored alike.
+    skill = Math.round((raw.profit + raw.edge + raw.discipline + raw.risk) * 10) / 10;
     const cuts: [number, string][] = [[90, "A+"], [85, "A"], [80, "A-"], [75, "B+"], [70, "B"], [65, "B-"], [60, "C+"], [55, "C"], [50, "C-"], [40, "D"], [0, "F"]];
     grade = cuts.find(([c]) => score! >= c)![1];
   }
@@ -273,7 +277,7 @@ export function buildReport(inp: Inputs): Report {
   return {
     address: inp.address.toLowerCase(), generatedAt: inp.now ?? Date.now(),
     window: { from, to, fills: perp.length, capped: !!inp.capped },
-    grade, score, scoreParts: parts,
+    grade, score, skill, scoreParts: parts,
     totals: {
       net: realized - fees + funding, realized, fees, funding, volume,
       trades: done.length, wins: wins.length, losses: losses.length, winRate,

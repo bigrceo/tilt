@@ -44,7 +44,7 @@
 </section>
 
 <section class="band" id="latest">
-  <div class="wrap center rise"><h2>Latest report cards</h2><p class="lead" style="margin-top:14px">Wallets graded by visitors, newest first.</p></div>
+  <div class="wrap center rise"><h2>Latest report cards</h2><p class="lead" style="margin-top:14px">Newest first. The best scores are on the <a href="/ranking" style="color:var(--ink);border-bottom:1px solid #cfcfcf">ranking</a>.</p></div>
   <div class="wrap"><div class="feed rise" id="feed"><div class="empty">No card yet. Grade the first wallet.</div></div></div>
 </section>
 
@@ -61,7 +61,7 @@ T.$("#examples").innerHTML = EX.map(([a, n]) => '<a href="/w/' + a + '">' + n + 
 T.$("#ghlink").href = window.TILT_BRAND.github;
 T.$("#cardimg").src = "/og/" + EX[0][0] + ".png"; T.$("#cardlink").href = "/w/" + EX[0][0];
 T.loadReport(T.$("#demo"), EX[0][0], { compact: true });
-fetch("/api/status").then(r => r.json()).then(s => { T.$("#aitext").textContent += s.ai ? " " + s.model + ", an open-weight model with a 1M-token context, writes the commentary from that sheet." : " The written commentary runs on Ergo, an open-weight model. It is not switched on yet: cards show the computed numbers only."; });
+fetch("/api/status").then(r => r.json()).then(s => { T.$("#aitext").textContent += s.ai ? " A language model (" + s.model + ") then writes a few sentences from that sheet." : " The written commentary is not switched on yet: cards show the computed numbers only."; });
 function feed() { fetch("/api/feed").then(r => r.json()).then(rows => { if (!rows.length) return; T.$("#feed").innerHTML = rows.slice(0, 10).map(x => '<a href="/w/' + x.address + '"><span class="g">' + (x.grade || "–") + '</span><b>' + T.esc(x.name || T.short(x.address)) + '</b><span class="h">' + (x.habit ? T.esc(x.habit) + ", " + T.usd(x.cost) : x.trades + " trades") + '</span><b class="' + (x.net < 0 ? "neg" : "pos") + '">' + T.usd(x.net, true) + '</b><span class="t">' + T.ago(x.ts) + '</span></a>').join(""); }); }
 feed(); setInterval(feed, 20000);
 </script></body></html>

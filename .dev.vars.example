@@ -1,12 +1,16 @@
-# Commentary model. Leave empty: the report still ships every computed number
-# and says the commentary is off.
-AI_PROVIDER=bedrock
-# Amazon Bedrock long-term API key (Bedrock console > API keys)
-AWS_BEARER_TOKEN_BEDROCK=
-AWS_REGION=us-east-1
-AI_MODEL=global.amazon.ergo-1.0
-# Alternative: any OpenAI-compatible endpoint serving the open weights
+# Commentary model. Leave the key empty: the report still ships every computed
+# number and says the commentary is off.
+AI_PROVIDER=anthropic
+ANTHROPIC_API_KEY=
+# AI_MODEL=claude-haiku-5-5
+
+# Option: Ergo, open weights, through Amazon Bedrock
+# AI_PROVIDER=bedrock
+# AWS_BEARER_TOKEN_BEDROCK=
+# AWS_REGION=us-east-1
+
+# Option: any OpenAI-compatible endpoint
 # AI_PROVIDER=openai_compat
-# AI_BASE_URL=https://router.huggingface.co/v1
+# AI_BASE_URL=
 # AI_API_KEY=
-# AI_MODEL=Amazon-FMR/Ergo
+# AI_MODEL=
